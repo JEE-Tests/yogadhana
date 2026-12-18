@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YogaDhana — Daily Yoga Practice</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cormorant Garamond (serene headings) & Inter (clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <!-- Tailwind Configuration -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FAF9F6',
+              100: '#F4F1EA',
+              200: '#E8E3D9',
+            },
+            sage: {
+              50: '#F2F5F2',
+              100: '#E3EAE3',
+              200: '#C7D6C8',
+              300: '#A3BBA5',
+              400: '#7D9B80',
+              500: '#5C7C5F',
+              600: '#48634B',
+              700: '#3A4F3C',
+            },
+            slate: {
+              850: '#1A2226',
+              900: '#13191C',
+              950: '#0D1114',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Smooth theme transitions */
+    body {
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(92, 124, 95, 0.28);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(92, 124, 95, 0.5);
+    }
+    /* Drawer slide animation */
+    .drawer-enter {
+      transform: translateX(0%);
+    }
+    .drawer-exit {
+      transform: translateX(100%);
+    }
+  </style>
+</head>
+<body class="bg-cream-50 text-slate-800 dark:bg-slate-950 dark:text-cream-100 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container (Replaces alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-cream-50/85 dark:bg-slate-950/85 border-b border-cream-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-sage-100 dark:bg-sage-700/30 flex items-center justify-center text-sage-600 dark:text-sage-300 shadow-sm">
+          <!-- Lotus SVG Icon -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22c-4-2.5-8-6-8-11 0-1.5.5-3 1.5-4.5C7 9 9.5 11 12 11s5-2 6.5-4.5C19.5 8 20 9.5 20 11c0 5-4 8.5-8 11z"/>
+            <path d="M12 11c-2.5-3-2.5-7 0-9 2.5 2 2.5 6 0 9z"/>
+            <path d="M12 22c2-3.5 5-5 8-5"/>
+            <path d="M12 22c-2-3.5-5-5-8-5"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-serif text-2xl sm:text-3xl font-semibold tracking-tight leading-none text-slate-900 dark:text-cream-50">YogaDhana</h1>
+          <p class="text-[11px] sm:text-xs uppercase tracking-widest text-sage-600 dark:text-sage-300 mt-0.5">Daily Yoga Rotation</p>
+        </div>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Rotation Mode Switcher Pill (Hidden on very small screens, shown inside main card on mobile) -->
+        <div class="hidden md:flex items-center bg-cream-100 dark:bg-slate-850 p-1 rounded-full border border-cream-200 dark:border-slate-800 text-xs font-medium">
+          <button id="mode-weekly-btn" onclick="setRotationMode('weekly')" class="px-3.5 py-1.5 rounded-full transition-all duration-200">
+            Day-of-Week
+          </button>
+          <button id="mode-cycle-btn" onclick="setRotationMode('cycle')" class="px-3.5 py-1.5 rounded-full transition-all duration-200">
+            Sequential Cycle
+          </button>
+        </div>
+
+        <!-- Library & Schedule Button -->
+        <button onclick="openDrawer()" class="flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full bg-sage-500 hover:bg-sage-600 text-white text-xs sm:text-sm font-medium shadow-sm transition-all duration-200 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
+          </svg>
+          <span>Library</span>
+        </button>
+
+        <!-- Theme Toggle Button -->
+        <button id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle Light/Dark Mode" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-cream-100 dark:bg-slate-850 hover:bg-cream-200 dark:hover:bg-slate-800 border border-cream-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-cream-100 transition-colors cursor-pointer">
+          <!-- Sun Icon (shown in dark mode) -->
+          <svg id="sun-icon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"/><path stroke-linecap="round" d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+          <!-- Moon Icon (shown in light mode) -->
+          <svg id="moon-icon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
+
+    <!-- Greeting & Mobile Mode Switcher -->
+    <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2 text-xs font-medium text-sage-600 dark:text-sage-300 uppercase tracking-wider mb-1">
+          <span id="today-date-label">Loading date...</span>
+          <span class="opacity-40">•</span>
+          <span id="rotation-badge-label">Day-of-Week Schedule</span>
+        </div>
+        <h2 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-slate-900 dark:text-cream-50">
+          Today's Practice
+        </h2>
+      </div>
+
+      <!-- Mobile Rotation Switcher -->
+      <div class="flex md:hidden items-center bg-cream-100 dark:bg-slate-850 p-1 rounded-full border border-cream-200 dark:border-slate-800 text-xs font-medium self-start">
+        <button id="mode-weekly-btn-mobile" onclick="setRotationMode('weekly')" class="px-3.5 py-1.5 rounded-full transition-all duration-200">
+          Day-of-Week
+        </button>
+        <button id="mode-cycle-btn-mobile" onclick="setRotationMode('cycle')" class="px-3.5 py-1.5 rounded-full transition-all duration-200">
+          Sequential Cycle
+        </button>
+      </div>
+
+      <!-- Streak Pill -->
+      <div class="flex items-center gap-3 bg-white dark:bg-slate-900 border border-cream-200 dark:border-slate-800 rounded-2xl px-4 py-2.5 shadow-sm self-start sm:self-auto">
+        <div class="w-9 h-9 rounded-full bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-300 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2c.5 3.5 3 5.5 4.5 7.5 1.5 2 2.5 4 2.5 6.2a7 7 0 11-14 0c0-2.7 1.4-4.8 2.8-6.4.4-.5 1.1-.1 1 .5-.2 1.2.4 2.2 1.2 2.5-.5-3 1-6.8 2-10.3z"/>
+          </svg>
+        </div>
+        <div>
+          <p class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-medium">Daily Streak</p>
+          <p class="text-lg font-semibold leading-tight text-slate-900 dark:text-cream-50"><span id="streak-count">0</span> <span class="text-xs font-normal text-slate-500 dark:text-slate-400">days</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Practice Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
+
+      <!-- Left Column (2/3): Video Player & Practice Metadata -->
+      <div class="lg:col-span-2 space-y-5">
+        <!-- Main Video Card -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-cream-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <!-- Responsive 16:9 Vimeo Player Container -->
+          <div id="video-player-container" class="relative w-full aspect-video bg-cream-100 dark:bg-slate-850 flex items-center justify-center overflow-hidden">
+            <!-- Dynamically populated with Vimeo iframe or Rest/Fallback state -->
+          </div>
+
+          <!-- Video Details Bar -->
+          <div class="p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="current-slot-pill" class="px-2.5 py-1 rounded-full text-xs font-medium bg-sage-100 text-sage-700 dark:bg-sage-700/30 dark:text-sage-200">
+                    Monday
+                  </span>
+                  <span id="current-intensity-badge" class="px-2.5 py-1 rounded-full text-xs font-medium">
+                    Intense
+                  </span>
+                  <span id="current-duration-badge" class="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 font-medium">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="10"/><path stroke-linecap="round" d="M12 6v6l4 2"/>
+                    </svg>
+                    <span>35–45 mins</span>
+                  </span>
+                </div>
+                <h3 id="current-video-title" class="font-serif text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-cream-50">
+                  Morning Power Vinyasa
+                </h3>
+                <p id="current-video-notes" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+              </div>
+
+              <!-- Preview Offset Badge (shown when user clicks Prev/Next) -->
+              <div id="preview-indicator" class="hidden items-center gap-2 px-3 py-1.5 rounded-full bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800/50 text-amber-800 dark:text-amber-200 text-xs font-medium">
+                <span>Previewing another day</span>
+                <button onclick="resetToToday()" class="underline font-semibold hover:text-amber-900 dark:hover:text-white cursor-pointer">Return to Today</button>
+              </div>
+            </div>
+
+            <!-- Action Controls Row -->
+            <div class="pt-4 border-t border-cream-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+              <!-- Prev / Next Preview Buttons -->
+              <div class="flex items-center gap-2">
+                <button onclick="navigatePreview(-1)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-cream-200 dark:border-slate-700 bg-cream-50 dark:bg-slate-850 hover:bg-cream-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-medium transition-colors cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                  </svg>
+                  <span>Previous</span>
+                </button>
+                <button onclick="navigatePreview(1)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-cream-200 dark:border-slate-700 bg-cream-50 dark:bg-slate-850 hover:bg-cream-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-medium transition-colors cursor-pointer">
+                  <span>Next</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Mark Today Complete Button -->
+              <button id="complete-btn" onclick="toggleTodayComplete()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium shadow-sm transition-all duration-200 cursor-pointer">
+                <svg id="complete-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span id="complete-btn-text">Mark Today Complete</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekly Rotation Strip -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-cream-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h4 class="font-serif text-xl font-semibold text-slate-900 dark:text-cream-50">
+              Your Rotation Schedule
+            </h4>
+            <span id="pattern-hint" class="text-xs text-sage-600 dark:text-sage-300 font-medium"></span>
+          </div>
+          <div id="schedule-strip" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2.5">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column (1/3): Practice Companion Controls -->
+      <div class="space-y-5">
+
+        <!-- Weekly Progress Calendar -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-cream-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h4 class="font-serif text-xl font-semibold text-slate-900 dark:text-cream-50">This Week</h4>
+            <span id="weekly-progress-text" class="text-xs font-medium text-sage-600 dark:text-sage-300">0 / 7 done</span>
+          </div>
+          <div id="weekly-calendar" class="grid grid-cols-7 gap-1.5 text-center">
+            <!-- Dynamically populated -->
+          </div>
+          <div class="mt-4 pt-4 border-t border-cream-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <span>Goal: 6 practice days + 1 rest</span>
+            <span id="total-completed-label" class="font-medium text-slate-700 dark:text-cream-100">0 total</span>
+          </div>
+        </div>
+
+        <!-- Built-in Session Timer / Stopwatch -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-cream-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="font-serif text-xl font-semibold text-slate-900 dark:text-cream-50">Session Timer</h4>
+            <span class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Stopwatch</span>
+          </div>
+          <div class="bg-cream-50 dark:bg-slate-850 rounded-2xl py-5 px-4 text-center border border-cream-200 dark:border-slate-800 mb-4">
+            <p id="timer-display" class="font-mono text-4xl font-light tracking-wider text-slate-800 dark:text-cream-50">00:00:00</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="timer-toggle-btn" onclick="toggleTimer()" class="flex-1 py-2.5 rounded-full bg-sage-500 hover:bg-sage-600 text-white text-sm font-medium transition-colors cursor-pointer">
+              Start
+            </button>
+            <button onclick="resetTimer()" class="px-4 py-2.5 rounded-full bg-cream-100 dark:bg-slate-800 hover:bg-cream-200 dark:hover:bg-slate-700 text-slate-700 dark:text-cream-100 text-sm font-medium transition-colors cursor-pointer">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Daily Reflections & Pranayama Notes -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-cream-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="font-serif text-xl font-semibold text-slate-900 dark:text-cream-50">Daily Notes</h4>
+            <span id="note-saved-status" class="text-[11px] text-sage-600 dark:text-sage-300 opacity-0 transition-opacity duration-300">Saved</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Pranayama reminders, warmup cues, or reflections for today.</p>
+          <textarea
+            id="daily-notes-input"
+            rows="4"
+            oninput="saveDailyNote()"
+            placeholder="e.g., 5 mins Nadi Shodhana before starting. Focus on slow exhales..."
+            class="w-full rounded-2xl border border-cream-200 dark:border-slate-700 bg-cream-50 dark:bg-slate-850 p-3.5 text-sm text-slate-800 dark:text-cream-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sage-400/60 resize-none"
+          ></textarea>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-cream-200 dark:border-slate-800 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+    <p>YogaDhana — Breathe deeply. All videos, schedule settings, and progress are stored locally in your browser.</p>
+  </footer>
+
+  <!-- Library & Schedule Slide-over Drawer -->
+  <div id="drawer-backdrop" onclick="closeDrawer()" class="fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300"></div>
+
+  <aside id="library-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-lg bg-cream-50 dark:bg-slate-900 shadow-2xl border-l border-cream-200 dark:border-slate-800 flex flex-col transform translate-x-full transition-transform duration-300 ease-out">
+    <!-- Drawer Header -->
+    <div class="px-6 py-5 border-b border-cream-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900">
+      <div>
+        <h3 class="font-serif text-2xl font-semibold text-slate-900 dark:text-cream-50">Library & Schedule</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Manage your Vimeo practice videos and rotation order</p>
+      </div>
+      <button onclick="closeDrawer()" aria-label="Close Library" class="w-9 h-9 rounded-full bg-cream-100 dark:bg-slate-800 hover:bg-cream-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-cream-100 transition-colors cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Drawer Scrollable Content -->
+    <div class="flex-1 overflow-y-auto p-6 space-y-6">
+
+      <!-- Add / Edit Video Form -->
+      <form id="video-form" onsubmit="handleSaveVideo(event)" class="bg-white dark:bg-slate-850 rounded-2xl border border-cream-200 dark:border-slate-800 p-5 space-y-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <h4 id="form-title" class="text-sm font-semibold text-slate-900 dark:text-cream-50">Add New Vimeo Practice</h4>
+          <button type="button" id="cancel-edit-btn" onclick="resetForm()" class="hidden text-xs text-slate-500 hover:text-slate-800 dark:hover:text-white underline cursor-pointer">Cancel edit</button>
+        </div>
+
+        <input type="hidden" id="edit-video-id" />
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Practice Title</label>
+            <input type="text" id="input-title" required placeholder="e.g., Vinyasa Flow & Core" class="w-full rounded-xl border border-cream-200 dark:border-slate-700 bg-cream-50 dark:bg-slate-900 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+              Vimeo URL <span class="font-normal text-slate-400">(optional for Rest Day)</span>
+            </label>
+            <input type="text" id="input-url" placeholder="https://vimeo.com/123456789" class="w-full rounded-xl border border-cream-200 dark:border-slate-700 bg-cream-50 dark:bg-slate-900 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Intensity</label>
+              <select id="input-intensity" class="w-full rounded-xl border border-cream-200 dark:border-slate-700 bg-cream-50 dark:bg-slate-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400">
+                <option value="Intense">Intense</option>
+                <option value="Moderate">Moderate</option>
+                <option value="Light">Light</option>
+                <option value="Restorative">Restorative</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Duration</label>
+              <input type="text" id="input-duration" placeholder="e.g., 35–45 mins" class="w-full rounded-xl border border-cream-200 dark:border-slate-700 bg-cream-50 dark:bg-slate-900 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Assign to Day <span class="font-normal text-slate-400">(for Day-of-Week mode)</span></label>
+            <select id="input-assigned-day" class="w-full rounded-xl border border-cream-200 dark:border-slate-700 bg-cream-50 dark:bg-slate-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400">
+              <option value="-1">Auto-cycle only (No fixed day)</option>
+              <option value="1">Monday</option>
+              <option value="2">Tuesday</option>
+              <option value="3">Wednesday</option>
+              <option value="4">Thursday</option>
+              <option value="5">Friday</option>
+              <option value="6">Saturday</option>
+              <option value="0">Sunday</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" id="save-video-btn" class="w-full py-2.5 rounded-full bg-sage-500 hover:bg-sage-600 text-white text-sm font-medium shadow-sm transition-colors cursor-pointer">
+          Save Practice Video
+        </button>
+      </form>
+
+      <!-- Rotation Settings -->
+      <div class="bg-white dark:bg-slate-850 rounded-2xl border border-cream-200 dark:border-slate-800 p-4 flex items-center justify-between gap-4">
+        <div>
+          <p class="text-sm font-medium text-slate-900 dark:text-cream-50">Reset Sequential Cycle</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Sets today as Day 1 in your cycle</p>
+        </div>
+        <button onclick="resetCycleStartToday()" class="px-3.5 py-1.5 rounded-full border border-cream-200 dark:border-slate-700 bg-cream-50 dark:bg-slate-900 hover:bg-cream-100 dark:hover:bg-slate-800 text-xs font-medium transition-colors cursor-pointer">
+          Set Today = Day 1
+        </button>
+      </div>
+
+      <!-- Saved Videos List -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h4 class="text-sm font-semibold text-slate-900 dark:text-cream-50">Your Practice Library (<span id="library-count">0</span>)</h4>
+          <span class="text-[11px] text-slate-400">Use arrows to reorder cycle</span>
+        </div>
+        <div id="library-list" class="space-y-2.5">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    // =========================================================================
+    // CONSTANTS & DEFAULT DATA
+    // =========================================================================
+    const STORAGE_KEY = 'yogadhana_app_v1';
+    const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    // Display order Monday -> Sunday for weekly calendars
+    const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+
+    // Default 7-day sample library: 2 Intense Days -> 1 Lighter/Recovery Day pattern + 1 Rest Day
+    const DEFAULT_LIBRARY = [
+      {
+        id: 'vid-1',
+        title: 'Power Vinyasa Flow',
+        vimeoUrl: '',
+        intensity: 'Intense',
+        duration: '40–45 mins',
+        assignedDay: 1 // Monday
+      },
+      {
+        id: 'vid-2',
+        title: 'Strength & Core Ashtanga',
+        vimeoUrl: '',
+        intensity: 'Intense',
+        duration: '40 mins',
+        assignedDay: 2 // Tuesday
+      },
+      {
+        id: 'vid-3',
+        title: 'Gentle Mobility & Recovery',
+        vimeoUrl: '',
+        intensity: 'Light',
+        duration: '25–30 mins',
+        assignedDay: 3 // Wednesday
+      },
+      {
+        id: 'vid-4',
+        title: 'Dynamic Hatha & Balance',
+        vimeoUrl: '',
+        intensity: 'Intense',
+        duration: '40 mins',
+        assignedDay: 4 // Thursday
+      },
+      {
+        id: 'vid-5',
+        title: 'Hip Openers & Deep Flow',
+        vimeoUrl: '',
+        intensity: 'Moderate',
+        duration: '35 mins',
+        assignedDay: 5 // Friday
+      },
+      {
+        id: 'vid-6',
+        title: 'Yin Stretch & Pranayama',
+        vimeoUrl: '',
+        intensity: 'Light',
+        duration: '30 mins',
+        assignedDay: 6 // Saturday
+      },
+      {
+        id: 'vid-7',
+        title: 'Rest Day & Stillness',
+        vimeoUrl: '',
+        intensity: 'Restorative',
+        duration: '10–15 mins',
+        assignedDay: 0 // Sunday
+      }
+    ];
+
+    // Application State
+    let state = {
+      library: [],
+      rotationMode: 'weekly', // 'weekly' | 'cycle'
+      cycleStartDate: getTodayISO(),
+      completedDates: [], // Array of 'YYYY-MM-DD'
+      notesByDate: {}, // { 'YYYY-MM-DD': 'note text' }
+      theme: 'light'
+    };
+
+    // UI transient state
+    let previewOffset = 0; // 0 = today, -1 = yesterday/prev, +1 = tomorrow/next
+    let timerInterval = null;
+    let timerSeconds = 0;
+    let timerRunning = false;
+    let noteSaveTimeout = null;
+
+    // =========================================================================
+    // INITIALIZATION & PERSISTENCE
+    // =========================================================================
+    function init() {
+      loadState();
+      applyTheme(state.theme);
+      renderAll();
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            library: Array.isArray(parsed.library) && parsed.library.length > 0
+              ? parsed.library
+              : structuredClone(DEFAULT_LIBRARY)
+          };
+        } else {
+          state.library = structuredClone(DEFAULT_LIBRARY);
+          saveState();
+        }
+      } catch (e) {
+        console.warn('Could not load saved state, using defaults.', e);
+        state.library = structuredClone(DEFAULT_LIBRARY);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Could not save state to localStorage.', e);
+      }
+    }
+
+    // =========================================================================
+    // DATE & ROTATION LOGIC
+    // =========================================================================
+    function getTodayISO() {
+      const d = new Date();
+      return formatDateISO(d);
+    }
+
+    function formatDateISO(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function addDays(date, days) {
+      const d = new Date(date);
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    function getDaysBetween(startISO, endDate) {
+      const start = new Date(startISO + 'T00:00:00');
+      const end = new Date(formatDateISO(endDate) + 'T00:00:00');
+      return Math.round((end - start) / (1000 * 60 * 60 * 24));
+    }
+
+    /**
+     * Returns the video object and slot label for a given target Date.
+     */
+    function getPracticeForDate(targetDate) {
+      if (!state.library.length) {
+        return { video: null, slotLabel: 'Empty Library', index: -1 };
+      }
+
+      if (state.rotationMode === 'weekly') {
+        const dow = targetDate.getDay(); // 0=Sun..6=Sat
+        const matchedIndex = state.library.findIndex(v => Number(v.assignedDay) === dow);
+        if (matchedIndex !== -1) {
+          return {
+            video: state.library[matchedIndex],
+            slotLabel: DAY_NAMES[dow],
+            index: matchedIndex
+          };
+        }
+        // Fallback: cycle through library using day of week if no video explicitly assigned
+        const fallbackIndex = dow % state.library.length;
+        return {
+          video: state.library[fallbackIndex],
+          slotLabel: DAY_NAMES[dow],
+          index: fallbackIndex
+        };
+      } else {
+        // Sequential Cycle (Day 1, Day 2, Day 3...)
+        const diff = getDaysBetween(state.cycleStartDate, targetDate);
+        const len = state.library.length;
+        const cycleIndex = ((diff % len) + len) % len;
+        return {
+          video: state.library[cycleIndex],
+          slotLabel: `Cycle Day ${cycleIndex + 1}`,
+          index: cycleIndex
+        };
+      }
+    }
+
+    /**
+     * Extracts a Vimeo video ID from standard URLs like:
+     * https://vimeo.com/123456789
+     * https://player.vimeo.com/video/123456789
+     */
+    function extractVimeoId(url) {
+      if (!url || typeof url !== 'string') return null;
+      const trimmed = url.trim();
+      const match = trimmed.match(/(?:vimeo\.com\/(?:video\/|channels\/[^/]+\/|groups\/[^/]+\/videos\/|)|player\.vimeo\.com\/video\/)(\d{6,12})/i);
+      return match ? match[1] : null;
+    }
+
+    function calculateStreak() {
+      const completedSet = new Set(state.completedDates);
+      let streak = 0;
+      let cursor = new Date();
+      // If today isn't completed yet, start checking from yesterday so streak doesn't break mid-day
+      if (!completedSet.has(formatDateISO(cursor))) {
+        cursor = addDays(cursor, -1);
+      }
+      while (completedSet.has(formatDateISO(cursor))) {
+        streak++;
+        cursor = addDays(cursor, -1);
+      }
+      return streak;
+    }
+
+    // =========================================================================
+    // RENDER FUNCTIONS
+    // =========================================================================
+    function renderAll() {
+      renderHeaderAndMode();
+      renderMainPractice();
+      renderScheduleStrip();
+      renderWeeklyCalendar();
+      renderDailyNotes();
+      renderLibraryList();
+    }
+
+    function renderHeaderAndMode() {
+      const today = new Date();
+      document.getElementById('today-date-label').textContent = today.toLocaleDateString('en-US', {
+        weekday: 'long', month: 'long', day: 'numeric'
+      });
+
+      const isWeekly = state.rotationMode === 'weekly';
+      document.getElementById('rotation-badge-label').textContent = isWeekly
+        ? 'Day-of-Week Schedule'
+        : 'Sequential Cycle';
+
+      document.getElementById('pattern-hint').textContent = isWeekly
+        ? 'Mon–Sun fixed schedule'
+        : `Repeating ${state.library.length}-day cycle`;
+
+      const activeClasses = 'bg-white dark:bg-slate-700 text-sage-700 dark:text-cream-50 shadow-sm';
+      const inactiveClasses = 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-cream-100';
+
+      ['mode-weekly-btn', 'mode-weekly-btn-mobile'].forEach(id => {
+        const el = document.getElementById(id);
+        el.className = `px-3.5 py-1.5 rounded-full transition-all duration-200 cursor-pointer ${isWeekly ? activeClasses : inactiveClasses}`;
+      });
+      ['mode-cycle-btn', 'mode-cycle-btn-mobile'].forEach(id => {
+        const el = document.getElementById(id);
+        el.className = `px-3.5 py-1.5 rounded-full transition-all duration-200 cursor-pointer ${!isWeekly ? activeClasses : inactiveClasses}`;
+      });
+
+      document.getElementById('streak-count').textContent = calculateStreak();
+    }
+
+    function getIntensityClasses(intensity) {
+      switch (intensity) {
+        case 'Intense':
+          return 'bg-rose-50 text-rose-700 dark:bg-rose-900/30 dark:text-rose-200 border border-rose-200/70 dark:border-rose-800/40';
+        case 'Moderate':
+          return 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-200 border border-amber-200/70 dark:border-amber-800/40';
+        case 'Light':
+          return 'bg-sky-50 text-sky-700 dark:bg-sky-900/30 dark:text-sky-200 border border-sky-200/70 dark:border-sky-800/40';
+        case 'Restorative':
+        default:
+          return 'bg-sage-100 text-sage-700 dark:bg-sage-700/30 dark:text-sage-200 border border-sage-200 dark:border-sage-700/40';
+      }
+    }
+
+    function renderMainPractice() {
+      const targetDate = addDays(new Date(), previewOffset);
+      const { video, slotLabel } = getPracticeForDate(targetDate);
+
+      // Preview indicator
+      const previewEl = document.getElementById('preview-indicator');
+      if (previewOffset !== 0) {
+        previewEl.classList.remove('hidden');
+        previewEl.classList.add('inline-flex');
+      } else {
+        previewEl.classList.add('hidden');
+        previewEl.classList.remove('inline-flex');
+      }
+
+      const container = document.getElementById('video-player-container');
+      const titleEl = document.getElementById('current-video-title');
+      const slotEl = document.getElementById('current-slot-pill');
+      const intensityEl = document.getElementById('current-intensity-badge');
+      const durationEl = document.getElementById('current-duration-badge').querySelector('span');
+      const notesEl = document.getElementById('current-video-notes');
+
+      if (!video) {
+        slotEl.textContent = 'No Video';
+        titleEl.textContent = 'Your library is empty';
+        intensityEl.textContent = '—';
+        durationEl.textContent = '—';
+        notesEl.textContent = 'Open the Library drawer to add your first Vimeo yoga practice video.';
+        container.innerHTML = `
+          <div class="text-center p-8 space-y-3">
+            <p class="font-serif text-2xl text-slate-700 dark:text-cream-100">Ready to build your practice?</p>
+            <button onclick="openDrawer()" class="px-5 py-2.5 rounded-full bg-sage-500 hover:bg-sage-600 text-white text-sm font-medium transition-colors cursor-pointer">
+              Add Vimeo Video
+            </button>
+          </div>`;
+        return;
+      }
+
+      slotEl.textContent = previewOffset === 0 ? `${slotLabel} • Today` : slotLabel;
+      titleEl.textContent = video.title;
+      intensityEl.textContent = video.intensity;
+      intensityEl.className = `px-2.5 py-1 rounded-full text-xs font-medium ${getIntensityClasses(video.intensity)}`;
+      durationEl.textContent = video.duration || 'Flexible';
+
+      const vimeoId = extractVimeoId(video.vimeoUrl);
+      if (vimeoId) {
+        notesEl.textContent = 'Take a few grounding breaths before pressing play.';
+        container.innerHTML = `
+          <iframe
+            src="https://player.vimeo.com/video/${vimeoId}?title=0&byline=0&portrait=0&badge=0"
+            class="w-full h-full border-0"
+            allow="autoplay; fullscreen; picture-in-picture"
+            allowfullscreen
+            title="${escapeHtml(video.title)}"
+          ></iframe>`;
+      } else {
+        const isRest = video.intensity === 'Restorative';
+        notesEl.textContent = isRest
+          ? 'Honoring rest is part of the practice. Gentle breathing, a short walk, or stillness is enough today.'
+          : 'No Vimeo link added for this slot yet. Paste your Vimeo link in the Library to embed it here.';
+
+        container.innerHTML = `
+          <div class="w-full h-full flex flex-col items-center justify-center text-center p-6 sm:p-10 bg-gradient-to-br from-sage-50 via-cream-100 to-cream-200/70 dark:from-slate-850 dark:via-slate-900 dark:to-sage-700/20">
+            <div class="w-16 h-16 rounded-full bg-white/80 dark:bg-slate-800/80 shadow-sm flex items-center justify-center text-sage-500 dark:text-sage-300 mb-4">
+              ${isRest
+                ? `<svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>`
+                : `<svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>`
+              }
+            </div>
+            <h4 class="font-serif text-2xl sm:text-3xl font-semibold text-slate-800 dark:text-cream-50 mb-1.5">
+              ${isRest ? 'Today is a Rest & Recovery Day' : 'Waiting for Vimeo Link'}
+            </h4>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-md mb-5">
+              ${isRest
+                ? 'Take time to restore your energy, practice gentle pranayama, or simply enjoy stillness.'
+                : 'Open the Library drawer to paste your Vimeo URL for this practice slot and it will automatically play right here.'}
+            </p>
+            <button onclick="openDrawerForEdit('${video.id}')" class="px-5 py-2 rounded-full bg-sage-500 hover:bg-sage-600 text-white text-xs sm:text-sm font-medium shadow-sm transition-colors cursor-pointer">
+              ${isRest ? 'Add Optional Rest Video' : 'Add Vimeo Link'}
+            </button>
+          </div>`;
+      }
+
+      // Update Complete button state for Today
+      const todayISO = getTodayISO();
+      const isTodayDone = state.completedDates.includes(todayISO);
+      const completeBtn = document.getElementById('complete-btn');
+      const completeText = document.getElementById('complete-btn-text');
+
+      if (isTodayDone) {
+        completeBtn.className = 'inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium shadow-sm transition-all duration-200 cursor-pointer bg-sage-100 text-sage-700 dark:bg-sage-700/40 dark:text-sage-200 border border-sage-300 dark:border-sage-600';
+        completeText.textContent = 'Completed Today';
+      } else {
+        completeBtn.className = 'inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium shadow-sm transition-all duration-200 cursor-pointer bg-sage-500 hover:bg-sage-600 text-white';
+        completeText.textContent = 'Mark Today Complete';
+      }
+    }
+
+    function renderScheduleStrip() {
+      const strip = document.getElementById('schedule-strip');
+      const today = new Date();
+      const todayDow = today.getDay();
+
+      if (state.rotationMode === 'weekly') {
+        strip.innerHTML = WEEK_ORDER.map(dow => {
+          const mockDate = addDays(today, dow - todayDow);
+          const { video } = getPracticeForDate(mockDate);
+          const isToday = dow === todayDow;
+          const isPreviewed = addDays(today, previewOffset).getDay() === dow;
+          const diffDays = dow - todayDow;
+
+          return `
+            <button onclick="setPreviewOffset(${diffDays})" class="text-left p-3 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between min-h-[92px] ${
+              isPreviewed
+                ? 'bg-sage-50 dark:bg-sage-700/25 border-sage-400 dark:border-sage-500 ring-1 ring-sage-400/50'
+                : 'bg-cream-50/70 dark:bg-slate-850 border-cream-200 dark:border-slate-800 hover:border-sage-300'
+            }">
+              <div class="flex items-center justify-between w-full mb-1.5">
+                <span class="text-[11px] font-semibold uppercase tracking-wider ${isToday ? 'text-sage-600 dark:text-sage-300' : 'text-slate-500 dark:text-slate-400'}">
+                  ${DAY_SHORT[dow]}
+                </span>
+                ${isToday ? `<span class="w-1.5 h-1.5 rounded-full bg-sage-500"></span>` : ''}
+              </div>
+              <p class="text-xs font-medium text-slate-800 dark:text-cream-100 line-clamp-2 leading-snug">
+                ${video ? escapeHtml(video.title) : 'Unassigned'}
+              </p>
+              <span class="text-[10px] text-slate-400 mt-1">${video ? video.intensity : ''}</span>
+            </button>`;
+        }).join('');
+      } else {
+        // Sequential cycle view
+        const todayCycleIdx = getPracticeForDate(today).index;
+        const previewIdx = getPracticeForDate(addDays(today, previewOffset)).index;
+        strip.innerHTML = state.library.map((video, idx) => {
+          const isToday = idx === todayCycleIdx;
+          const isPreviewed = idx === previewIdx;
+          const offset = idx - todayCycleIdx;
+          return `
+            <button onclick="setPreviewOffset(${offset})" class="text-left p-3 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between min-h-[92px] ${
+              isPreviewed
+                ? 'bg-sage-50 dark:bg-sage-700/25 border-sage-400 dark:border-sage-500 ring-1 ring-sage-400/50'
+                : 'bg-cream-50/70 dark:bg-slate-850 border-cream-200 dark:border-slate-800 hover:border-sage-300'
+            }">
+              <div class="flex items-center justify-between w-full mb-1.5">
+                <span class="text-[11px] font-semibold uppercase tracking-wider ${isToday ? 'text-sage-600 dark:text-sage-300' : 'text-slate-500 dark:text-slate-400'}">
+                  Day ${idx + 1}
+                </span>
+                ${isToday ? `<span class="w-1.5 h-1.5 rounded-full bg-sage-500"></span>` : ''}
+              </div>
+              <p class="text-xs font-medium text-slate-800 dark:text-cream-100 line-clamp-2 leading-snug">
+                ${escapeHtml(video.title)}
+              </p>
+              <span class="text-[10px] text-slate-400 mt-1">${video.intensity}</span>
+            </button>`;
+        }).join('');
+      }
+    }
+
+    function renderWeeklyCalendar() {
+      const container = document.getElementById('weekly-calendar');
+      const today = new Date();
+      // Find Monday of current week
+      const day = today.getDay();
+      const diffToMon = day === 0 ? -6 : 1 - day;
+      const monday = addDays(today, diffToMon);
+      const completedSet = new Set(state.completedDates);
+      const todayISO = getTodayISO();
+
+      let weekDoneCount = 0;
+      const cells = [];
+
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(monday, i);
+        const iso = formatDateISO(d);
+        const isDone = completedSet.has(iso);
+        const isToday = iso === todayISO;
+        if (isDone) weekDoneCount++;
+
+        cells.push(`
+          <div class="flex flex-col items-center gap-1.5">
+            <span class="text-[11px] font-medium ${isToday ? 'text-sage-600 dark:text-sage-300' : 'text-slate-400'}">${DAY_SHORT[d.getDay()][0]}</span>
+            <button onclick="toggleDateComplete('${iso}')" title="Toggle ${iso}" class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium transition-all cursor-pointer ${
+              isDone
+                ? 'bg-sage-500 text-white shadow-sm'
+                : isToday
+                  ? 'border-2 border-sage-400 text-sage-700 dark:text-sage-200 bg-sage-50 dark:bg-sage-700/20'
+                  : 'bg-cream-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-cream-200'
+            }">
+              ${isDone
+                ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`
+                : d.getDate()
+              }
+            </button>
+          </div>`);
+      }
+
+      container.innerHTML = cells.join('');
+      document.getElementById('weekly-progress-text').textContent = `${weekDoneCount} / 7 done`;
+      document.getElementById('total-completed-label').textContent = `${state.completedDates.length} total`;
+    }
+
+    function renderDailyNotes() {
+      const todayISO = getTodayISO();
+      const input = document.getElementById('daily-notes-input');
+      input.value = state.notesByDate[todayISO] || '';
+    }
+
+    function renderLibraryList() {
+      const listEl = document.getElementById('library-list');
+      document.getElementById('library-count').textContent = state.library.length;
+
+      if (!state.library.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">No videos yet. Add your first Vimeo practice above.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = state.library.map((vid, idx) => {
+        const hasLink = !!extractVimeoId(vid.vimeoUrl);
+        const dayLabel = vid.assignedDay >= 0 ? DAY_NAMES[vid.assignedDay] : 'Auto-cycle';
+
+        return `
+          <div class="bg-white dark:bg-slate-850 rounded-2xl border border-cream-200 dark:border-slate-800 p-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 mb-0.5">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-sage-600 dark:text-sage-300">Day ${idx + 1} • ${dayLabel}</span>
+                <span class="w-1.5 h-1.5 rounded-full ${hasLink ? 'bg-emerald-500' : 'bg-amber-400'}" title="${hasLink ? 'Vimeo link ready' : 'No Vimeo link yet'}"></span>
+              </div>
+              <p class="text-sm font-medium text-slate-900 dark:text-cream-50 truncate">${escapeHtml(vid.title)}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${vid.intensity} • ${vid.duration || 'Flexible'}</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="moveVideo(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Move Up" class="p-1.5 rounded-lg hover:bg-cream-100 dark:hover:bg-slate-700 disabled:opacity-30 text-slate-500 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+              </button>
+              <button onclick="moveVideo(${idx}, 1)" ${idx === state.library.length - 1 ? 'disabled' : ''} title="Move Down" class="p-1.5 rounded-lg hover:bg-cream-100 dark:hover:bg-slate-700 disabled:opacity-30 text-slate-500 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <button onclick="editVideo('${vid.id}')" title="Edit" class="p-1.5 rounded-lg hover:bg-sage-50 dark:hover:bg-slate-700 text-sage-600 dark:text-sage-300 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+              </button>
+              <button onclick="deleteVideo('${vid.id}')" title="Delete" class="p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-900/30 text-rose-500 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // USER ACTIONS
+    // =========================================================================
+    function setRotationMode(mode) {
+      state.rotationMode = mode;
+      previewOffset = 0;
+      saveState();
+      renderAll();
+      showToast(mode === 'weekly' ? 'Switched to Day-of-Week Schedule' : 'Switched to Sequential Cycle');
+    }
+
+    function navigatePreview(delta) {
+      previewOffset += delta;
+      renderMainPractice();
+      renderScheduleStrip();
+    }
+
+    function setPreviewOffset(offset) {
+      previewOffset = offset;
+      renderMainPractice();
+      renderScheduleStrip();
+    }
+
+    function resetToToday() {
+      previewOffset = 0;
+      renderMainPractice();
+      renderScheduleStrip();
+    }
+
+    function toggleTodayComplete() {
+      toggleDateComplete(getTodayISO());
+    }
+
+    function toggleDateComplete(isoDate) {
+      const idx = state.completedDates.indexOf(isoDate);
+      if (idx === -1) {
+        state.completedDates.push(isoDate);
+        if (isoDate === getTodayISO()) showToast('Beautiful practice! Marked complete.');
+      } else {
+        state.completedDates.splice(idx, 1);
+      }
+      saveState();
+      renderHeaderAndMode();
+      renderMainPractice();
+      renderWeeklyCalendar();
+    }
+
+    function saveDailyNote() {
+      const todayISO = getTodayISO();
+      state.notesByDate[todayISO] = document.getElementById('daily-notes-input').value;
+      saveState();
+      const status = document.getElementById('note-saved-status');
+      status.classList.remove('opacity-0');
+      clearTimeout(noteSaveTimeout);
+      noteSaveTimeout = setTimeout(() => status.classList.add('opacity-0'), 1400);
+    }
+
+    function resetCycleStartToday() {
+      state.cycleStartDate = getTodayISO();
+      state.rotationMode = 'cycle';
+      previewOffset = 0;
+      saveState();
+      renderAll();
+      showToast('Sequential cycle reset: Today is Day 1.');
+    }
+
+    // Library CRUD
+    function handleSaveVideo(e) {
+      e.preventDefault();
+      const editId = document.getElementById('edit-video-id').value;
+      const title = document.getElementById('input-title').value.trim();
+      const vimeoUrl = document.getElementById('input-url').value.trim();
+      const intensity = document.getElementById('input-intensity').value;
+      const duration = document.getElementById('input-duration').value.trim() || '30 mins';
+      const assignedDay = Number(document.getElementById('input-assigned-day').value);
+
+      if (vimeoUrl && !extractVimeoId(vimeoUrl)) {
+        showToast('Please enter a valid Vimeo URL (e.g., vimeo.com/123456789)');
+        return;
+      }
+
+      if (editId) {
+        const idx = state.library.findIndex(v => v.id === editId);
+        if (idx !== -1) {
+          state.library[idx] = { ...state.library[idx], title, vimeoUrl, intensity, duration, assignedDay };
+          showToast('Practice video updated.');
+        }
+      } else {
+        state.library.push({
+          id: 'vid-' + Date.now(),
+          title,
+          vimeoUrl,
+          intensity,
+          duration,
+          assignedDay
+        });
+        showToast('New practice video added.');
+      }
+
+      saveState();
+      resetForm();
+      renderAll();
+    }
+
+    function editVideo(id) {
+      const vid = state.library.find(v => v.id === id);
+      if (!vid) return;
+      document.getElementById('edit-video-id').value = vid.id;
+      document.getElementById('input-title').value = vid.title;
+      document.getElementById('input-url').value = vid.vimeoUrl || '';
+      document.getElementById('input-intensity').value = vid.intensity;
+      document.getElementById('input-duration').value = vid.duration || '';
+      document.getElementById('input-assigned-day').value = String(vid.assignedDay ?? -1);
+      document.getElementById('form-title').textContent = 'Edit Practice Video';
+      document.getElementById('save-video-btn').textContent = 'Update Video';
+      document.getElementById('cancel-edit-btn').classList.remove('hidden');
+      document.getElementById('input-title').focus();
+    }
+
+    function openDrawerForEdit(id) {
+      openDrawer();
+      editVideo(id);
+    }
+
+    function resetForm() {
+      document.getElementById('video-form').reset();
+      document.getElementById('edit-video-id').value = '';
+      document.getElementById('form-title').textContent = 'Add New Vimeo Practice';
+      document.getElementById('save-video-btn').textContent = 'Save Practice Video';
+      document.getElementById('cancel-edit-btn').classList.add('hidden');
+    }
+
+    function deleteVideo(id) {
+      state.library = state.library.filter(v => v.id !== id);
+      saveState();
+      renderAll();
+      showToast('Video removed from library.');
+    }
+
+    function moveVideo(index, direction) {
+      const newIndex = index + direction;
+      if (newIndex < 0 || newIndex >= state.library.length) return;
+      const temp = state.library[index];
+      state.library[index] = state.library[newIndex];
+      state.library[newIndex] = temp;
+      saveState();
+      renderAll();
+    }
+
+    // Drawer controls
+    function openDrawer() {
+      const backdrop = document.getElementById('drawer-backdrop');
+      const drawer = document.getElementById('library-drawer');
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        drawer.classList.remove('translate-x-full');
+      });
+    }
+
+    function closeDrawer() {
+      const backdrop = document.getElementById('drawer-backdrop');
+      const drawer = document.getElementById('library-drawer');
+      backdrop.classList.add('opacity-0');
+      drawer.classList.add('translate-x-full');
+      setTimeout(() => backdrop.classList.add('hidden'), 300);
+    }
+
+    // Theme controls
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(state.theme);
+      saveState();
+    }
+
+    function applyTheme(theme) {
+      if (theme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    // Timer / Stopwatch
+    function toggleTimer() {
+      const btn = document.getElementById('timer-toggle-btn');
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        btn.textContent = 'Resume';
+      } else {
+        timerRunning = true;
+        btn.textContent = 'Pause';
+        timerInterval = setInterval(() => {
+          timerSeconds++;
+          updateTimerDisplay();
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerSeconds = 0;
+      updateTimerDisplay();
+      document.getElementById('timer-toggle-btn').textContent = 'Start';
+    }
+
+    function updateTimerDisplay() {
+      const hrs = String(Math.floor(timerSeconds / 3600)).padStart(2, '0');
+      const mins = String(Math.floor((timerSeconds % 3600) / 60)).padStart(2, '0');
+      const secs = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${hrs}:${mins}:${secs}`;
+    }
+
+    // Toast notification helper
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto px-4 py-2.5 rounded-full bg-slate-900 dark:bg-cream-100 text-cream-50 dark:text-slate-900 text-xs font-medium shadow-lg transition-all duration-300 opacity-0 translate-y-2';
+      toast.textContent = message;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      });
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Start app on load
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
